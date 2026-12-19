@@ -4,18 +4,34 @@ import TimeZoneModal from './components/TimeZoneModal'
 import ShareModal from './components/ShareModal'
 import AboutModal from './components/AboutModal'
 import { getTimezoneShorthand, decodeTimezoneFromShorthand } from './utils/timeZoneNames'
+import { getUserTimeZone } from './utils/time'
 import './App.css'
+
+const STORAGE_KEY = 'world-clock-zones'
+
+// Storage can be unavailable, such as in some private windows. Clocks still work without it.
+function loadSavedZones() {
+  try {
+    const zones = JSON.parse(localStorage.getItem(STORAGE_KEY))
+    return Array.isArray(zones) ? zones.filter(tz => typeof tz === 'string') : []
+  } catch {
+    return []
+  }
+}
+
+function saveZones(zones) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(zones))
+  } catch {
+    // Nothing to do: the URL still holds the clocks
+  }
+}
 
 function App() {
   const [timeZones, setTimeZones] = useState([])
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [isShareModalOpen, setIsShareModalOpen] = useState(false)
   const [isAboutModalOpen, setIsAboutModalOpen] = useState(false)
-
-  // Get user's time zone
-  const getUserTimeZone = () => {
-    return Intl.DateTimeFormat().resolvedOptions().timeZone
-  }
 
   // Ensure user's time zone is always first
   const ensureUserTimeZoneFirst = (zones) => {
@@ -31,9 +47,9 @@ function App() {
       const abbreviations = zones.map(tz => getTimezoneShorthand(tz))
       // Manually construct query string to avoid URLSearchParams encoding + as %2B
       const newURL = `${window.location.pathname}?zones=${abbreviations.join('+')}`
-      window.history.pushState({}, '', newURL)
+      window.history.replaceState({}, '', newURL)
     } else {
-      window.history.pushState({}, '', window.location.pathname)
+      window.history.replaceState({}, '', window.location.pathname)
     }
   }
 
@@ -61,10 +77,10 @@ function App() {
         updateURL(orderedZones)
       }
     } else {
-      // Default to user's time zone
-      const userTz = getUserTimeZone()
-      setTimeZones([userTz])
-      updateURL([userTz])
+      // No clocks in the URL: use the ones saved on this device
+      const savedZones = ensureUserTimeZoneFirst(loadSavedZones())
+      setTimeZones(savedZones)
+      updateURL(savedZones)
     }
   }, [])
 
@@ -73,6 +89,7 @@ function App() {
       const newTimeZones = ensureUserTimeZoneFirst([...timeZones, timeZone])
       setTimeZones(newTimeZones)
       updateURL(newTimeZones)
+      saveZones(newTimeZones)
     }
     setIsModalOpen(false)
   }
@@ -90,6 +107,7 @@ function App() {
     
     setTimeZones(newTimeZones)
     updateURL(newTimeZones)
+    saveZones(newTimeZones)
   }
 
   const getShareUrl = () => {
@@ -101,7 +119,17 @@ function App() {
     return `${window.location.origin}${window.location.pathname}`
   }
 
-  const handleShareClick = () => {
+  const handleShareClick = async () => {
+    // Phones and tablets get the system share sheet, everything else gets the dialog
+    const isTouch = window.matchMedia('(hover: none)').matches
+    if (isTouch && navigator.share) {
+      try {
+        await navigator.share({ title: 'World Clock', url: getShareUrl() })
+        return
+      } catch (error) {
+        if (error.name === 'AbortError') return // Closed without sharing
+      }
+    }
     setIsShareModalOpen(true)
   }
 

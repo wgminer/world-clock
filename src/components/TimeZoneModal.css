@@ -24,18 +24,6 @@
   letter-spacing: -0.01em;
 }
 
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border-width: 0;
-}
-
 .timezone-modal-body {
   display: flex;
   flex-direction: column;
@@ -286,4 +274,26 @@
 .timezone-item.selected .selected-badge {
   color: #333;
   border-color: #000000;
+}
+
+@media (max-width: 768px) {
+  .timezone-modal {
+    height: calc(100dvh - 1rem);
+    max-height: none;
+    padding: 1rem;
+  }
+
+  /* iOS zooms the page when a focused input is smaller than 16px */
+  .timezone-search {
+    font-size: 1rem;
+  }
+
+  .timezone-search-clear {
+    padding: 0.75rem;
+    right: 0;
+  }
+
+  .timezone-list {
+    overscroll-behavior: contain;
+  }
 }

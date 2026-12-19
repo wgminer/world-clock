@@ -9,12 +9,11 @@
   width: 100%;
   height: 100%;
   overflow: hidden;
+  container-type: inline-size;
   transition: background-color 0.3s ease, color 0.3s ease;
-  cursor: pointer;
-  /* Inherit font multiplier from parent grid */
-  --font-multiplier: var(--font-multiplier, 1);
 
-  &:hover .delete-button {
+  &:hover .delete-button,
+  .delete-button:focus-visible {
     opacity: 1;
     pointer-events: all;
   }
@@ -49,6 +48,11 @@
   &:hover {
     background: rgba(0, 0, 0, 0.2);
   }
+}
+
+.delete-icon,
+.you-are-here-icon {
+  display: none;
 }
 
 .you-are-here-indicator {
@@ -89,16 +93,26 @@
 
 .time-display,
 .time-input-inline {
-  /* Font size scales with multiplier based on number of clocks - reduced sizes */
-  font-size: clamp(
-    calc(.5rem * var(--font-multiplier, 1)), 
-    calc(8vw * var(--font-multiplier, 1)), 
-    calc(4rem * var(--font-multiplier, 1))
-  );
+  /* 20cqi caps the size so "12:45 PM" always fits the card on one line */
+  font-size: min(clamp(0.5rem, 8vw, 4rem), 20cqi);
   font-weight: 300;
-  /* letter-spacing: 0.05em; */
   line-height: 1.1;
   cursor: text;
+}
+
+.time-display {
+  display: block;
+  width: 100%;
+  background: transparent;
+  border: none;
+  color: inherit;
+  font-family: inherit;
+  text-align: center;
+
+  &:focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 2px;
+  }
 }
 
 .time-input-inline {
@@ -116,25 +130,65 @@
   appearance: none;
 }
 
-.location-display-wrapper {
-  position: relative;
-  width: 100%;
-}
-
 .location-display {
-  /* Font size scales with multiplier based on number of clocks */
-  font-size: clamp(
-    calc(0.5rem * var(--font-multiplier, 1)), 
-    calc(2.5vw * var(--font-multiplier, 1)), 
-    calc(1.5rem * var(--font-multiplier, 1))
-  );
+  width: 100%;
+  font-size: clamp(0.5rem, 2.5vw, 1.5rem);
   font-weight: 500;
   text-align: center;
 }
 
+.day-label {
+  font-weight: 300;
+}
+
+/* No hover on touch screens, so Remove and the location pin are always visible */
+@media (max-width: 768px), (hover: none) {
+  .delete-button,
+  .you-are-here-indicator {
+    top: 0;
+    bottom: auto;
+    left: auto;
+    width: 3rem;
+    height: 3rem;
+    background: transparent;
+    opacity: 0.6;
+  }
+
+  .delete-button {
+    pointer-events: all;
+  }
+
+  .clock-card:hover .delete-button {
+    opacity: 1;
+  }
+
+  .delete-label,
+  .you-are-here-label {
+    display: none;
+  }
+
+  .delete-icon,
+  .you-are-here-icon {
+    display: block;
+  }
+
+  /* iOS zooms the page when a focused input is smaller than 16px */
+  .time-input-inline {
+    font-size: max(16px, min(8vw, 4rem, 20cqi));
+  }
+}
+
+@media (max-height: 500px) {
+  .clock-card {
+    padding: 1.5rem;
+  }
+}
+
 @media (max-width: 768px) {
-  .time-display {
-    font-size: 2rem;
+  .time-display,
+  .time-input-inline {
+    font-size: min(3rem, 20cqi);
+    padding-block: 0.25rem;
   }
   
   .location-display {

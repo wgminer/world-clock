@@ -1,65 +1,10 @@
-import { useState, useEffect, useRef } from 'react'
-import { X, Copy, Mail, Check } from 'lucide-react'
-import './Modal.css'
+import { useState } from 'react'
+import { Copy, Mail, Check } from 'lucide-react'
+import Modal from './Modal'
 import './ShareModal.css'
 
 function ShareModal({ onClose, shareUrl }) {
   const [copied, setCopied] = useState(false)
-  const modalRef = useRef(null)
-  const closeButtonRef = useRef(null)
-  const previousActiveElement = useRef(null)
-
-  useEffect(() => {
-    // Store the previously focused element
-    previousActiveElement.current = document.activeElement
-
-    // Focus the close button when modal opens
-    if (closeButtonRef.current) {
-      closeButtonRef.current.focus()
-    }
-
-    // Handle Escape key
-    const handleEscape = (e) => {
-      if (e.key === 'Escape') {
-        onClose()
-      }
-    }
-
-    // Trap focus within modal
-    const handleTab = (e) => {
-      if (!modalRef.current) return
-
-      const focusableElements = modalRef.current.querySelectorAll(
-        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
-      )
-      const firstElement = focusableElements[0]
-      const lastElement = focusableElements[focusableElements.length - 1]
-
-      if (e.shiftKey && document.activeElement === firstElement) {
-        e.preventDefault()
-        lastElement.focus()
-      } else if (!e.shiftKey && document.activeElement === lastElement) {
-        e.preventDefault()
-        firstElement.focus()
-      }
-    }
-
-    document.addEventListener('keydown', handleEscape)
-    document.addEventListener('keydown', handleTab)
-
-    // Prevent body scroll when modal is open
-    document.body.style.overflow = 'hidden'
-
-    return () => {
-      document.removeEventListener('keydown', handleEscape)
-      document.removeEventListener('keydown', handleTab)
-      document.body.style.overflow = ''
-      // Restore focus to previously focused element
-      if (previousActiveElement.current) {
-        previousActiveElement.current.focus()
-      }
-    }
-  }, [onClose])
 
   const handleCopyLink = async () => {
     try {
@@ -78,71 +23,48 @@ function ShareModal({ onClose, shareUrl }) {
   }
 
   return (
-    <div 
-      className="modal-overlay" 
-      onClick={onClose}
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="share-modal-title"
-    >
-      <div 
-        className="modal-content" 
-        onClick={(e) => e.stopPropagation()}
-        ref={modalRef}
-      >
-        <button 
-          className="modal-close" 
-          onClick={onClose} 
-          aria-label="Close share modal"
-          ref={closeButtonRef}
-        >
-          <X size={24} aria-hidden="true" />
-        </button>
-        <div className="modal-header">
-          <h2 className="modal-title" id="share-modal-title">Share World Clock</h2>
+    <Modal title="Share World Clock" onClose={onClose}>
+      <div className="modal-body share-modal-content">
+        <div className="share-url-container">
+          <label htmlFor="share-url-input" className="sr-only">Share URL</label>
+          <input
+            id="share-url-input"
+            type="text"
+            className="share-url-input"
+            value={shareUrl}
+            readOnly
+            aria-label="Share URL"
+          />
         </div>
-        <div className="modal-body share-modal-content">
-          <div className="share-url-container">
-            <label htmlFor="share-url-input" className="sr-only">Share URL</label>
-            <input
-              id="share-url-input"
-              type="text"
-              className="share-url-input"
-              value={shareUrl}
-              readOnly
-              aria-label="Share URL"
-            />
-          </div>
-          <div className="share-actions">
-            <button 
-              className="share-action-button" 
-              onClick={handleCopyLink}
-              aria-label={copied ? "Link copied to clipboard" : "Copy link to clipboard"}
-            >
-              {copied ? (
-                <>
-                  <Check size={20} aria-hidden="true" />
-                  <span>Copied!</span>
-                </>
-              ) : (
-                <>
-                  <Copy size={20} aria-hidden="true" />
-                  <span>Copy Link</span>
-                </>
-              )}
-            </button>
-            <button 
-              className="share-action-button" 
-              onClick={handleEmailShare}
-              aria-label="Share via email"
-            >
-              <Mail size={20} aria-hidden="true" />
-              <span>Email</span>
-            </button>
-          </div>
+        <div className="share-actions">
+          <button 
+            className="share-action-button" 
+            onClick={handleCopyLink}
+            aria-label={copied ? "Link copied to clipboard" : "Copy link to clipboard"}
+          >
+            {copied ? (
+              <>
+                <Check size={20} aria-hidden="true" />
+                <span>Copied!</span>
+              </>
+            ) : (
+              <>
+                <Copy size={20} aria-hidden="true" />
+                <span>Copy Link</span>
+              </>
+            )}
+          </button>
+          <button 
+            className="share-action-button" 
+            onClick={handleEmailShare}
+            aria-label="Share via email"
+          >
+            <Mail size={20} aria-hidden="true" />
+            <span>Email</span>
+          </button>
         </div>
       </div>
-    </div>
+    </Modal>
   )
 }
 

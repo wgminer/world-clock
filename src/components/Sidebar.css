@@ -1,19 +1,15 @@
 .sidebar {
-  width: clamp(4rem, 8vw, 6rem);
-  height: 100vh;
+  width: calc(clamp(4rem, 8vw, 6rem) + env(safe-area-inset-right));
+  height: 100%;
   background: #222;
   display: flex;
   align-items: center;
   justify-content: flex-start;
   flex-direction: column;
   padding: 1rem;
+  padding-right: calc(1rem + env(safe-area-inset-right));
   flex-shrink: 0;
   position: relative;
-
-  @media (max-width: 768px) {
-    width: clamp(3rem, 6vw, 4rem);
-    border-left-width: 2px;
-  }
 }
 
 /* Shared button base styles using CSS nesting */
@@ -49,11 +45,6 @@
   &:active {
     transform: scale(0.98);
   }
-
-  @media (max-width: 768px) {
-    width: clamp(2.5rem, 5vw, 3.5rem);
-    height: clamp(2.5rem, 5vw, 3.5rem);
-  }
 }
 
 .add-clock-button {
@@ -76,6 +67,30 @@
 
   &:hover {
     background: #dc2626;
+    color: #ffffff;
+  }
+}
+
+/* On phones the sidebar becomes a bottom toolbar, with Add in the right corner */
+@media (max-width: 768px) {
+  .sidebar {
+    flex-direction: row-reverse;
+    gap: 0.75rem;
+    width: 100%;
+    height: auto;
+    padding: 0.5rem 1rem calc(0.5rem + env(safe-area-inset-bottom));
+  }
+
+  .add-clock-button,
+  .share-button,
+  .about-button,
+  .reset-time-button {
+    margin-top: 0;
+    color: #cccccc;
+  }
+
+  .reset-time-button {
+    margin-right: auto;
     color: #ffffff;
   }
 }

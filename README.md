@@ -8,7 +8,8 @@ A minimal, brutalist Swiss-style world clock application.
 - Time zones stored in URL for easy sharing
 - Add/remove clocks with a simple interface
 - 12-hour format with AM/PM
-- Day/night indicator for each time zone
+- Card colors that follow the time of day, with labels for yesterday and tomorrow
+- Remembers your clocks on each device, and can be installed on a phone
 - Automatically detects and displays your local time zone
 
 ## Getting Started
@@ -78,8 +79,9 @@ npm run deploy
 
 1. The app automatically displays your local time zone
 2. Click the "+" button to add more time zones
-3. Click the "×" button on any clock to remove it (except your local time zone if it's the only one)
-4. The URL updates automatically - share it to preserve your clock configuration
+3. Click a clock's time and type a new one to see that moment everywhere else
+4. Hover over a clock and click "Remove", or tap the "×" on a touch screen (your local time zone always stays)
+5. The URL updates automatically - share it to send your clocks to someone else
 
 ## Design
 
